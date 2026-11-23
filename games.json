@@ -11,17 +11,6 @@
     }
   },
   {
-    "id": "mini-sumo",
-    "repository": "Jolly-Panda-Works/mini-sumo",
-    "branch": "Iranian-store",
-    "enabled": true,
-    "storePublishing": {
-      "enabled": true,
-      "mode": "live",
-      "appId": "com.jollypanda.mini_sumo"
-    }
-  },
-  {
     "id": "grid-rush-web",
     "repository": "Jolly-Panda-Works/grid-rush-web",
     "branch": "Iranian-store",
