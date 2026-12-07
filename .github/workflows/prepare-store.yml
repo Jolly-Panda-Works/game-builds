@@ -7,6 +7,15 @@ on:
         required: true
         type: string
         default: choo-choo-pop
+      tag:
+        description: Expected latest release tag (optional)
+        type: string
+      notes_fa:
+        description: Persian changelog override
+        type: string
+      notes_en:
+        description: English changelog override
+        type: string
 permissions:
   contents: read
 jobs:
@@ -41,12 +50,15 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
           SOURCE_REPOSITORY: ${{ steps.game.outputs.repository }}
+          EXPECTED_TAG: ${{ inputs.tag }}
         run: |
-          gh release view --repo "$SOURCE_REPOSITORY" --json tagName,databaseId > "$RUNNER_TEMP/release.json"
+          gh release view --repo "$SOURCE_REPOSITORY" --json tagName,databaseId,isDraft,isPrerelease > "$RUNNER_TEMP/release.json"
           node <<'JS'
           const fs=require('fs'),r=JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP+'/release.json'));
-          if(!/^stores-v\d+\.\d+\.\d+$/.test(r.tagName))throw Error('Select a central source release');
-          fs.appendFileSync(process.env.GITHUB_OUTPUT,`tag=${r.tagName}\nversion=${r.tagName.slice(8)}\nid=${r.databaseId}\n`);
+          const match = /^(?:stores-)?v(\d+\.\d+\.\d+)$/.exec(r.tagName);
+          if (!match || r.isDraft || r.isPrerelease) throw Error('Latest source release is not publishable');
+          if (process.env.EXPECTED_TAG && process.env.EXPECTED_TAG !== r.tagName) throw Error('Latest release does not match the requested tag');
+          fs.appendFileSync(process.env.GITHUB_OUTPUT,`tag=${r.tagName}\nversion=${match[1]}\nid=${r.databaseId}\n`);
           JS
       - uses: actions/checkout@v4
         with:
@@ -63,6 +75,8 @@ jobs:
           TAG: ${{ steps.release.outputs.tag }}
           VERSION: ${{ steps.release.outputs.version }}
           GAME_ID: ${{ inputs.game }}
+          STORE_NOTES_FA: ${{ inputs.notes_fa }}
+          STORE_NOTES_EN: ${{ inputs.notes_en }}
         run: |
           mkdir -p review-out
           gh release download "$TAG" --repo "$SOURCE_REPOSITORY" --pattern '*.apk' --dir review-out

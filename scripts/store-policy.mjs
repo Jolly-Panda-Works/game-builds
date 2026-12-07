@@ -10,7 +10,7 @@ export function validateApproval(r,g) {
   if(!['bazaar','myket'].includes(r.store)||!r.asset.name.endsWith(`-${r.store}.apk`)||/debug/i.test(r.asset.name))throw Error('Debug or mismatched APK cannot be published');
   if(r.status!=='publishing'||!r.claim||!r.approvedBy||!Number.isFinite(r.approvedAt)||r.expiresAt<Date.now())throw Error('Missing or expired approval');
   if(!r.notes.fa.trim()||!r.notes.en.trim()||r.notes.fa.length>1500||r.notes.en.length>1500)throw Error('Invalid approved changelog');
-  if(!/^\d+\.\d+\.\d+$/.test(r.version)||r.tag!==`stores-v${r.version}`||!/^[a-f0-9]{40}$/.test(r.sourceSha))throw Error('Invalid source identity');
+  if(!/^\d+\.\d+\.\d+$/.test(r.version)||![`stores-v${r.version}`,`v${r.version}`].includes(r.tag)||!/^[a-f0-9]{40}$/.test(r.sourceSha))throw Error('Invalid source identity');
   const [a,b,c]=r.version.split('.').map(Number);
   if(b>999||c>999||r.versionCode!==a*1000000+b*1000+c)throw Error('Invalid Android versionCode');
   if(r.approvalDigest!==digest(approvedPayload(r)))throw Error('Approved file or text was changed');

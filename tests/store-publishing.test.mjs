@@ -16,6 +16,15 @@ test('approval policy binds the precise APK, text, owner and version',()=>{
   }
   assert.throws(()=>validateApproval(fixture('live'),{...g,storePublishing:{...g.storePublishing,mode:'draft'}}));
 });
+test('standard release tags must match the approved version',()=>{
+  const r=fixture();
+  r.tag='v1.0.0';
+  r.approvalDigest=digest(approvedPayload(r));
+  validateApproval(r,g);
+  r.tag='v1.0.1';
+  r.approvalDigest=digest(approvedPayload(r));
+  assert.throws(()=>validateApproval(r,g),/Invalid source identity/);
+});
 function mock(provider,draft=false) {
   const calls=[];
   const fetchImpl=async(url,options)=>{

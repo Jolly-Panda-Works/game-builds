@@ -23,6 +23,12 @@ if(!notes.fa&&!notes.en) {
   notes.fa=subjects.filter(s=>/[\u0600-\u06ff]/.test(s)).map(s=>`• ${s}`).join('\n').slice(0,1500);
   notes.en=subjects.filter(s=>!/[\u0600-\u06ff]/.test(s)).map(s=>`• ${s}`).join('\n').slice(0,1500);
 }
+for (const [locale, value] of Object.entries({fa:process.env.STORE_NOTES_FA, en:process.env.STORE_NOTES_EN})) {
+  if (!value) continue;
+  const note = value.trim();
+  if (!note || note.length > 1500) throw Error(`Invalid ${locale} changelog override`);
+  notes[locale] = note;
+}
 const assets=[];
 for(const store of ['bazaar','myket']) {
   const files=fs.readdirSync(out).filter(n=>n.endsWith(`-${store}.apk`)&&!/debug/i.test(n));
